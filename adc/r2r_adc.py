@@ -25,14 +25,26 @@ class R2R_ADC:
         for n in range(256):
             self.setn(n)
             time.sleep(self.ctime)
-            if GPIO.input(self.comp_gpio) == 0:return n
+            if GPIO.input(self.comp_gpio) == 1:return n
         return 255
     def get_sc_v(self):return self.sec_count_adc()*(self.dr/255.0)
+    def succesive_approximation_adc(self):
+        n = 0
+        bw = [128, 64, 32, 16, 8, 4, 2, 1]
+        for i in bw:
+            test = n + i
+            self.setn(test)
+            time.sleep(self.ctime)
+            if GPIO.input(self.comp_gpio)==0:
+                n = test
+        return n
+    def get_sar_v(self):return self.succesive_approximation_adc() * self.dr / 255
 
 if __name__ == "__main__":
     try:
-        adc = R2R_ADC(3.297)
+        adc = R2R_ADC(3.297, ctime=0.0001)
         while True:
-            print(adc.get_sc_v())
+            print(adc.get_sar_v())
+            time.sleep(0.05)
     finally:
         adc.deinit()
