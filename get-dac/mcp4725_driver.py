@@ -25,7 +25,7 @@ class MCP4725:
             self.setn(0)
 if __name__ == "__main__":
     try:
-        dac = MCP4725(dr=4.2, ad = 0x61, verb=True)
+        dac = MCP4725(5.0, 0x61, verb=True)
         while True:
             try:
                 v = float(input("Input voltage:"))
